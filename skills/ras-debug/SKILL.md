@@ -10,6 +10,7 @@ description: >
   EWL/RC Fatal in BIOS log, PCI AER/DPC, CXL errors, D2D errors, PUNIT bank errors.
   Also covers RAS HSDES saved-query rollups: when asked to analyze sighting and/or
   pre-sighting query IDs and write a compact issue table into a OneNote link.
+  Also invoke for PSS/pre-silicon RAS reproduction using Ion, SimCloud and Simics.
   Proactively invoke even if the user just says "memory errors", "system hang", or
   "reset issue" -- if an IP reported an error or the system stopped running correctly,
   this skill applies.
@@ -207,7 +208,7 @@ What each stage was supposed to do vs. what it actually did.
 
 ---
 
-## Pre-silicon reproduction -- Ion / SimCloud / Simics
+## PSS (pre-silicon) reproduction -- Ion / SimCloud / Simics
 
 Use this sub-workflow before the four-step analysis when a sighting requires a simulated platform. The user's working disk is `/nfs/site/disks/simcloud_wangdere_002` on **zsc2**; verify visibility and write access on the selected server and container rather than assuming SC8 has the same mounts.
 
@@ -226,6 +227,12 @@ Windows transport: use Windows paths locally and Linux paths inside the remote B
 In every flow explanation, include one consistent concrete example with `step | caller -> callee | actual input | actual output`, citing exact logs/code. Mark values as observed, source/spec-derived or illustrative; unknown addresses, widths, register values and bus requests remain unknown. Keep initialization/configuration distinct from per-access requests. For example, the attached HSD 14029087210 log records `vtdft2.py --section 7.14 --cfgfile lcd.cfg` -> `vtd_ras.test()` -> `enable_sw_registers()` -> `os.chmod(script_path, 0o755)` -> `FileNotFoundError`; it does not prove an IOMMU register write happened. Source: [HSD 14029087210, attachment 14029087240](https://hsdes.intel.com/appstore/article-one/#/14029087210), `Q3_RAS_7.14_poison/vtd_focus_test_run_ps90434.log` L2, L47-L62.
 
 Tooling reference: [DevTools instructions](https://github.com/intel-innersource/applications.simulators.isim.vp.devtools/blob/main/INSTRUCTIONS.md). Validate commands against the installed tool's help; do not copy historical hostnames, instance IDs or releases as current defaults.
+
+### Proven execution recipe
+
+Before planning or launching a PSS reproduction, read [the proven PSS recipe](references/pss-presilicon-reproduction.md). It captures the successful simulated-guest reproduction, not just the earlier server bring-up plan: noninteractive submission and recovery, explicit read-only guest media, model/card identity, root-console input, raw-byte logs and independent testcase exit status.
+
+Use PSS here as the user's **pre-silicon workflow label**, not as an inferred HSD forum classification. Keep the locked RAS framework and weekly OneNote workflow unchanged. For a pre-test failure, identify exactly which injection/handling stage was not reached; earlier setup may still have touched registers. A reproduced software signature is not proof of a completed RAS validation or a confirmed model root cause.
 
 ---
 

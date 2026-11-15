@@ -12,6 +12,7 @@ description: >
   Proactively invoke even if the user only says "security query", "CBnT/TXT
   sightings", "attestation issues", "RAS security capture", "newly raised vs
   legacy", or "write to OneNote".
+  Also invoke for PSS/pre-silicon security reproduction using Ion, SimCloud and Simics.
 ---
 
 # Security Debug -- Intel Platform Security Validation
@@ -45,7 +46,7 @@ For a deep investigation, follow these four steps:
 3. **Verify each suspect**: compare actual evidence with the expected mechanism; mark each suspect Confirmed / Ruled Out / Inconclusive. Use the relevant BIOS, ACM/MCHECK, TDX, S3M/oCode, OS or tool source, registers and HAS/FAS, not comment consensus.
 4. **Report**: title, problem/impact, expected-versus-observed propagation flow, evidence-backed leading theory, and fix or next actions. For unresolved points, name the missing evidence/access and the action needed.
 
-## Pre-silicon reproduction -- Ion / SimCloud / Simics
+## PSS (pre-silicon) reproduction -- Ion / SimCloud / Simics
 
 Use this sub-workflow before the four-step analysis when a sighting requires a simulated platform. The user's working disk is `/nfs/site/disks/simcloud_wangdere_002` on **zsc2**; verify visibility and write access on the selected server and container rather than assuming SC8 has the same mounts.
 
@@ -64,6 +65,12 @@ Windows transport: use Windows paths locally and Linux paths inside the remote B
 In every flow explanation, include one consistent concrete example with `step | caller -> callee | actual input | actual output`, citing exact logs/code. Mark values as observed, source/spec-derived or illustrative; unknown addresses, widths, register values and bus requests remain unknown. Keep initialization/configuration distinct from per-access requests. For example, the attached HSD 14029087210 log records `vtdft2.py --section 7.14 --cfgfile lcd.cfg` -> `vtd_ras.test()` -> `enable_sw_registers()` -> `os.chmod(script_path, 0o755)` -> `FileNotFoundError`; it does not prove an IOMMU register write happened. Source: [HSD 14029087210, attachment 14029087240](https://hsdes.intel.com/appstore/article-one/#/14029087210), `Q3_RAS_7.14_poison/vtd_focus_test_run_ps90434.log` L2, L47-L62.
 
 Tooling reference: [DevTools instructions](https://github.com/intel-innersource/applications.simulators.isim.vp.devtools/blob/main/INSTRUCTIONS.md). Validate commands against the installed tool's help; do not copy historical hostnames, instance IDs or releases as current defaults.
+
+### Proven execution recipe
+
+Before planning or launching a PSS reproduction, read [the proven PSS recipe](references/pss-presilicon-reproduction.md). Reuse its verified execution and evidence-capture mechanics for Security, but select the security sighting's own target, firmware, policies and stimulus rather than copying the RAS case's LCD/VT-d configuration.
+
+Use PSS here as the user's **pre-silicon workflow label**, not as an inferred HSD forum classification. Keep the Security trust-flow analysis and weekly classification rules unchanged. A guest software failure or successful console command does not prove TXT/Boot Guard/TPM/TDX/attestation behavior; verify the actual relevant trust boundary and final security action.
 
 ## Security HSDES Query Rollup -> OneNote Workflow
 
