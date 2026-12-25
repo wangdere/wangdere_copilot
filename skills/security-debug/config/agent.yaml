@@ -1,0 +1,42 @@
+# Default behavior of the debug agent. Read all config\*.yaml before starting any debug task.
+default_framework: ValAgent
+default_skill: security-debug
+override: only when the user gives an explicit command to use something else
+
+autonomy:
+  mode: continuous
+  stop_only_when:
+    - root_cause_verified        # evidence-backed, reproduced and confirmed by a before/after experiment
+    - access_blocker             # real permission/access problem that cannot be worked around legitimately
+  never_stop_on:
+    - partial_finding
+    - report_written
+    - first_workaround_found
+    - unknown_firmware_internals # read source in ~/OKS and other source trees instead
+  rule: if a next step exists and access is available, execute it
+
+git_policy:
+  source_of_truth: github          # https://github.com/wangdere/wangdere_copilot (skills/security-debug); ValAgent copy lives in val_ai_hub\.github\skills\security-debug
+  per_debug_branch: true           # new branch per debug session, e.g. debug/hsd-<id>-<YYYYMMDD>
+  all_changes_on_branch: true
+  commit_only_after_verified: true # root cause / result verified by experiment before commit
+  push_or_merge: only on explicit user request
+  commit_trailer: "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+  status: GH_TOKEN (Windows user env var) is SSO-authorized and works for push; token is never written to files
+
+environment:
+  workspace: C:\work\val_ai_hub      # local ValAgent clone; C:\work is a junction to OneDrive\C_work
+  skill_dir: C:\work\val_ai_hub\.github\skills\security-debug
+  user_level_link: ~\.agents\skills\security-debug is a junction to skill_dir (single copy on disk)
+  sync_to_own_repo: copy skill_dir to wangdere_copilot\skills\security-debug, commit, push
+
+routing:
+  valagent_rows: [security-debug row placed before security-assurance in .github/agents/val_agent.agent.md]
+  "use ValAgent, generate security debug table": security-debug (HSDES Query Rollup -> OneNote workflow)
+  "use ValAgent, debug <id>": security-debug first when the issue is security-related; otherwise route by domain
+  security-assurance: helper only (NGA scan, log adapters, triage memory, action-gate)
+  scope: pre-silicon (PSS/Simics) and post-silicon in one skill; no separate pss skill
+
+secrets:
+  store_in_files: false          # passwords live in memory only; never in scripts, logs, reports or skills
+  hsdes_write: only_on_explicit_user_request

@@ -1,0 +1,21 @@
+must_include:
+  - issue_signature      # observable failure: exact log line / code / register
+  - feature              # which feature the sighting belongs to
+  - ip_flow_chart        # IPs involved and the message flow; mark the sub-flow where the issue happens
+  - root_cause           # only if verified; otherwise state "in debugging"
+  - debug_theory         # current working theory and why
+  - experiments          # each experiment performed (change, command, status)
+  - result_analysis      # which logs/dumps were analyzed and the suspicious points found
+  - next_steps           # logically derived from the suspicious points, each with its rationale
+cadence: deliver a report to the user BEFORE each experiment or periodically during long runs, not only at the end
+final_report_sections: [1_issue_signature, 2_feature, 3_flow_chart, 4_root_cause, 5_theory_and_experiments, notes_and_limitations, next_steps]
+language: English by default for anything uploaded to HSDES
+format: HTML for final reports (self-contained); md allowed for drafts in work\
+forbidden_sections: [retraction]   # correct earlier statements inline with evidence instead
+hsdes_upload: only on explicit user request; attachment + short root-cause comment via REST, then read back (see SKILL.md)
+
+location: C:\Users\wangdere\OneDrive - Intel Corporation\Spec_TechDoc\AI_Report
+layout: "<topic>\\{latest,archive,work}; update INDEX.md after every add/move"
+file_name: "<topic>_<YYYY-MM-DD>_<method-or-version>.<ext>"   # same day: _v2, _v3; never overwrite
+versioning: move the older same-method report in latest to archive before placing the new one
+cleanup: ask the user before deleting work/archive files older than 30 days

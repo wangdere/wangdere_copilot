@@ -1,0 +1,33 @@
+# No passwords or tokens in this file.
+hsdes:
+  read: "curl.exe --negotiate -u : https://hsdes.intel.com/rest/article/<id>"
+  write: only on explicit user request
+
+jira:
+  host: jira.devtools.intel.com
+  user: wangdere
+  auth: basic; password supplied by the user in chat, kept in memory, passed via curl -K - (stdin)
+
+pss:
+  jump_host: sccc11025517.sc.intel.com      # key-based SSH, ~/.ssh/id_ed25519_zsc8
+  container: sccc12392501.zsc2.intel.com    # ssh port 20025, user-owned simcloud container
+  workspace: /nfs/site/disks/simcloud_wangdere_002
+  rules:
+    - do not touch other running Simics instances
+    - create task-specific project dirs only; never kill processes by name
+  recipe: references/pss-presilicon-reproduction.md
+
+github:
+  user: wangdere
+  token: "NOT stored in any file. Read from the Windows user env var GH_TOKEN (classic PAT, SSO-authorized, no expiry)."
+  use: 'curl.exe -x http://proxy-jf.intel.com:914 -H "Authorization: Bearer $env:GH_TOKEN" https://api.github.com/...'
+  repos:
+    own_skills: https://github.com/wangdere/wangdere_copilot   # source of truth: skills/security-debug, skills/ras-debug
+    valagent: https://github.com/intel-restricted/applications.validation.dfd.val-ai-hub   # readable with GH_TOKEN
+  rule: when a github.com page returns 404 via web_fetch, retry through api.github.com with GH_TOKEN before concluding it is unreadable
+
+local_helpers:
+  git: C:\work\git\cmd\git.exe          # not on PATH; call by full path
+  git_proxy: "-c http.proxy=http://proxy-jf.intel.com:914"   # required for github.com from this machine
+  skill_repo_clone: C:\work\val_ai_hub   # ValAgent clone (https://github.com/intel-restricted/applications.validation.dfd.val-ai-hub); own repo clone C:\work\wangdere_copilot
+  ssh_script_runner: C:\work\hsd16032825479\rsh_v1.ps1   # run via powershell -File (execution policy)

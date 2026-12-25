@@ -1,0 +1,14 @@
+# Append new user inputs here, grouped by category. Record date and source.
+communication:
+  - {date: 2026-12-24, text: "Answer concisely; explain honestly why a stop happened"}
+workflow:
+  - {date: 2026-12-26, text: "security-debug is a sibling of security-assurance in ValAgent and covers ALL security debug (pre-silicon + post-silicon); do not create separate pss skills"}
+  - {date: 2026-12-26, text: "Work in the local ValAgent clone C:\\work\\val_ai_hub; 'use ValAgent, generate security debug table' and 'use ValAgent, debug <security id>' route to security-debug first"}
+  - {date: 2026-12-26, text: "C:\\work is a junction to OneDrive\\C_work; GitHub token only in env var GH_TOKEN, never in files; retry github.com 404s through api.github.com"}
+  - {date: 2026-12-24, text: "GitHub repo is the single source of truth for the skill and its config; local copy is only a deployment (update-skills.ps1 overwrites it)"}
+  - {date: 2026-12-24, text: "Every debug session gets its own git branch; ALL changes (skill, config, reports, scripts) go on that branch; commit only after the result is verified"}
+  - {date: 2026-12-24, text: "Unless told otherwise, always use ValAgent + the security-debug skill"}
+  - {date: 2026-12-23, text: "Do not stop for next steps; stop only on root cause or real access blocker"}
+reporting:
+  - {date: 2026-12-24, text: "Report before each experiment or periodically: issue signature, feature, flow chart + sub-flow where issue happens, root cause (only if verified, else 'in debugging'), debug theory, experiments, result analysis (logs/dumps, suspicious points), logically derived next steps"}
+  - {date: 2026-12-23, text: "Reports must contain feature, IP flow chart, suspect segment, experiments with status"}

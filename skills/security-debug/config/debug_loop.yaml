@@ -1,0 +1,47 @@
+steps:
+  - id: reproduce
+    do: find a reproduction on Simics/PSS; run the sighting's exact configuration unchanged first
+  - id: analyze
+    do: analyze the phenomenon and ALL logs (simics, uart, BMC console, BIOS serial, guest, npk/S3M)
+  - id: suspect
+    do: name the suspect component and flow segment
+  - id: experiment
+    do: change one thing at a time (BIOS knob, FW/IFWI/release, Simics config/registers, workaround)
+  - id: repeat
+    do: re-run the same reproduction and re-analyze; iterate until root cause
+  - id: similar_bugs
+    do: search DMR/COR-SP HSDES and Jira for similar bugs; record matched IDs and their root causes
+  - id: source
+    do: read BIOS/firmware/model source (~/OKS and other trees) when internals are unknown
+
+stop_gate:
+  allowed_stop_conditions:
+    - root_cause_verified   # reproduced/explained with evidence, labeled observed
+    - real_access_blocker   # cannot proceed at all (no access/permission to any remaining path)
+  not_stop_conditions:
+    - experiment batch finished
+    - experiment result is confounded or negative
+    - missing PAT / git push blocked
+    - report delivered
+    - waiting on a long run (launch next experiment or analysis meanwhile)
+  before_ending_any_turn:
+    - write which allowed condition is hit; if none, do the next step instead
+    - ensure a background experiment or the watchdog schedule is active
+  never_call_task_complete_unless: an allowed stop condition is hit
+  watchdog: scheduled prompt every 15m; if no stop condition is hit, advance the next experiment
+
+evidence:
+  each_experiment_records: [change, command, result, log_path, status]
+  label_claims_as: [observed, source_derived, inferred]
+  keep_baseline_unmodified: true
+
+verification_pattern:        # learned from HSD 16032825479
+  - failing config (X)
+  - negative control with the suspected feature off (Y): signature must vanish
+  - causal experiment removing only the suspected cause with the feature on (Z): signature vanishes, success counters rise
+  - root_cause_verified only when X/Y/Z agree; list what remains unconfirmed
+logging:
+  - start verbose logging late (script-branch + punit bp-wait-for-time) instead of from boot
+  - one experiment per versioned directory; create log dirs before launch; use grep -a on huge logs
+cleanup:
+  - after each experiment confirm remote sim processes are gone (kill by remote pattern; locally only by PID)
